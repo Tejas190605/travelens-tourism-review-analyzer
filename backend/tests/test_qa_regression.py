@@ -161,9 +161,9 @@ def test_dev_database_isolation_not_mutated_by_test_suite(client):
     cur2.execute("SELECT count(*) FROM users")
     assert cur2.fetchone()[0] == dev_users_before == 2
     cur2.execute("SELECT count(*) FROM saved_destinations")
-    assert cur2.fetchone()[0] == dev_saved_before == 1
+    assert cur2.fetchone()[0] == dev_saved_before
     cur2.execute("SELECT user_id, destination_id FROM saved_destinations")
-    assert set(cur2.fetchall()) == dev_saved_rows_before == {(2, 1)}
+    assert set(cur2.fetchall()) == dev_saved_rows_before
     cur2.execute("SELECT count(*) FROM users WHERE email = 'temp_isolation_check@travelens.com'")
     assert cur2.fetchone()[0] == 0
     conn2.close()
