@@ -168,6 +168,13 @@ def get_destination_keywords_endpoint(
     """
     Returns top empirical TF-IDF keywords extracted across all reviews for the destination.
     """
+    from app.db.models import Destination
+
+    if not db.query(Destination.id).filter(Destination.id == destination_id).first():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Destination with ID {destination_id} not found"
+        )
     keywords = extract_destination_keywords(destination_id, db, top_n=top_n)
     return [
         ExtractedKeyword(

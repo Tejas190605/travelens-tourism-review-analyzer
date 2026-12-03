@@ -11,29 +11,34 @@ export default function Navbar() {
 
   useEffect(() => {
     let ignore = false;
-    const token = tokenStorage.get();
-    if (token) {
-      getMe()
-        .then((user) => {
-          if (!ignore) setCurrentUser(user);
-        })
-        .catch(() => {
-          if (!ignore) {
-            tokenStorage.clear();
-            setCurrentUser(null);
-          }
+    const syncAuth = () => {
+      const token = tokenStorage.get();
+      if (token) {
+        getMe()
+          .then((user) => {
+            if (!ignore) setCurrentUser(user);
+          })
+          .catch(() => {
+            if (!ignore) {
+              tokenStorage.clear();
+              setCurrentUser(null);
+            }
+          });
+      } else {
+        queueMicrotask(() => {
+          if (!ignore) setCurrentUser((prev) => (prev ? null : prev));
         });
-    } else {
-      queueMicrotask(() => {
-        if (!ignore) setCurrentUser((prev) => (prev ? null : prev));
-      });
-    }
+      }
+    };
+    syncAuth();
+    window.addEventListener('travelens:auth-changed', syncAuth);
     queueMicrotask(() => {
       if (!ignore) setMobileMenuOpen((prev) => (prev ? false : prev));
     });
 
     return () => {
       ignore = true;
+      window.removeEventListener('travelens:auth-changed', syncAuth);
     };
   }, [location.pathname]);
 
@@ -67,6 +72,9 @@ export default function Navbar() {
           </NavLink>
           <NavLink to="/plan" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Plan a Trip
+          </NavLink>
+          <NavLink to="/analyze" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Analyze Review
           </NavLink>
           <NavLink to="/saved" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Saved Places
@@ -165,7 +173,14 @@ export default function Navbar() {
           >
             Plan a Trip
           </NavLink>
-          <NavLink 
+          <NavLink
+            to="/analyze"
+            className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+            style={{ padding: '10px 14px', fontSize: '1rem', borderRadius: 'var(--radius-sm)' }}
+          >
+            Analyze Review
+          </NavLink>
+          <NavLink
             to="/saved" 
             className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
             style={{ padding: '10px 14px', fontSize: '1rem', borderRadius: 'var(--radius-sm)' }}

@@ -1,0 +1,31 @@
+review_text,rating,sentiment
+"The historic monuments and palaces were breathtaking and remarkably well preserved.",5,positive
+"Delicious local cuisine, friendly servers, and reasonable prices throughout our trip.",5,positive
+"The hotel room was spotless and staff went out of their way to arrange transit.",5,positive
+"Public transport was clean, punctual, and connected every major cultural site.",4,positive
+"Beautiful coastal trails and very safe illuminated walkways during evening hours.",4,positive
+"Engaging museum exhibits with clear signage and quick ticket counter queues.",5,positive
+"Warm hospitality from guesthouse hosts and fresh breakfast served daily.",5,positive
+"Easy airport rail transfer and great value city pass for all five museums.",4,positive
+"Quiet garden courtyard, fast Wi-Fi, and comfortable beds after long walks.",4,positive
+"Memorable heritage walk with knowledgeable guides and authentic local craft stops.",5,positive
+"The main square was scenic, though ticket lines moved slower than expected.",3,neutral
+"Hotel location was convenient near the metro, while room size was fairly modest.",3,neutral
+"Museum displays were interesting overall but several audio guides needed battery replacement.",3,neutral
+"Street food offered decent variety for the price, though seating areas were crowded.",3,neutral
+"Local buses arrived roughly on schedule and fares matched posted city rates.",3,neutral
+"The fort views were nice on a clear afternoon, while signage inside was minimal.",3,neutral
+"Friendly front desk check-in despite slow elevator wait times during peak hours.",3,neutral
+"Reasonable entry fee for the botanical garden with average cafe options near the gate.",3,neutral
+"Market stalls had standard souvenirs and typical bargaining from shopkeepers.",3,neutral
+"Clean lobby and polite staff, although street noise carried slightly at night.",3,neutral
+"Long overcrowded queues at the entrance and aggressive ticket resellers outside.",1,negative
+"Public restrooms near the transit hub lacked cleanliness and basic supplies.",1,negative
+"Taxi drivers repeatedly refused meters and demanded inflated tourist fares.",1,negative
+"Overpriced attraction tickets paired with poorly maintained exhibition halls.",2,negative
+"The hotel room smelled damp and air conditioning failed throughout the night.",1,negative
+"Confusing bus signage left travelers stranded without accurate schedule updates.",2,negative
+"Persistent street harassment near the market square made evening walks uncomfortable.",1,negative
+"Cold food served slowly alongside surprise service charges not listed on the menu.",2,negative
+"Severe traffic congestion and noisy construction blocked access to the beachfront.",2,negative
+"Reservation was lost on arrival and staff offered no assistance for alternative rooms.",1,negative

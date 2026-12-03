@@ -10,6 +10,7 @@ import Compare from './pages/Compare';
 import Recommend from './pages/Recommend';
 import Profile from './pages/Profile';
 import About from './pages/About';
+import AnalyzeReview from './pages/AnalyzeReview';
 import Login from './pages/Login';
 
 export default function App() {
@@ -33,8 +34,7 @@ export default function App() {
             <Route path="/about" element={<About />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Login />} />
-            {/* Redirect legacy /analyze route to /plan */}
-            <Route path="/analyze" element={<Navigate to="/plan" replace />} />
+            <Route path="/analyze" element={<AnalyzeReview />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

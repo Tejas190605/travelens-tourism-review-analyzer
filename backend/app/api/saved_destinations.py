@@ -19,16 +19,31 @@ def get_user_saved_destinations(
 ):
     """Retrieves all bookmarked destinations for the authenticated traveller with aggregated ratings."""
     saved = db.query(SavedDestination).filter(SavedDestination.user_id == current_user.id).all()
+    dest_ids = [item.destination_id for item in saved]
+    stats_by_dest = {}
+    if dest_ids:
+        rev_rows = (
+            db.query(
+                Review.destination_id,
+                func.count(Review.id).label("count"),
+                func.avg(Review.rating).label("avg_rating"),
+            )
+            .filter(Review.destination_id.in_(dest_ids))
+            .group_by(Review.destination_id)
+            .all()
+        )
+        stats_by_dest = {
+            row.destination_id: (
+                int(row.count or 0),
+                round(float(row.avg_rating), 1) if row.avg_rating else 0.0,
+            )
+            for row in rev_rows
+        }
+
     result = []
     for item in saved:
         d = item.destination
-        rev_stats = db.query(
-            func.count(Review.id).label("count"),
-            func.avg(Review.rating).label("avg_rating")
-        ).filter(Review.destination_id == d.id).first()
-
-        total_reviews = rev_stats.count if rev_stats and rev_stats.count else 0
-        avg_rating = round(float(rev_stats.avg_rating), 1) if rev_stats and rev_stats.avg_rating else 0.0
+        total_reviews, avg_rating = stats_by_dest.get(d.id, (0, 0.0))
 
         dest_out = DestinationOut(
             id=d.id,

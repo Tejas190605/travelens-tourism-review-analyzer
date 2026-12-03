@@ -1,6 +1,7 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import func
 
 from app.db.database import get_db
 from app.db.models import Destination, Review, ReviewAspect
@@ -14,6 +15,8 @@ def get_destination_reviews(
     aspect: Optional[str] = Query(None, description="Filter by aspect (e.g. Cleanliness, Food)"),
     sentiment: Optional[str] = Query(None, description="Filter by sentiment (positive, neutral, negative)"),
     rating: Optional[int] = Query(None, ge=1, le=5, description="Filter by rating (1-5)"),
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
     db: Session = Depends(get_db)
 ):
     # Check if destination exists
@@ -32,17 +35,11 @@ def get_destination_reviews(
     if rating is not None:
         q = q.filter(Review.rating == rating)
 
-    reviews = q.all()
-
     if aspect:
         aspect_lower = aspect.lower()
-        filtered_reviews = []
-        for r in reviews:
-            if any(asp.aspect.lower() == aspect_lower for asp in r.aspects):
-                filtered_reviews.append(r)
-        return filtered_reviews
+        q = q.filter(Review.aspects.any(func.lower(ReviewAspect.aspect) == aspect_lower))
 
-    return reviews
+    return q.offset(offset).limit(limit).all()
 
 @router.get("/reviews", response_model=List[ReviewOut])
 def list_reviews(

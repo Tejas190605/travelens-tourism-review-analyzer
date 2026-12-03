@@ -26,7 +26,8 @@ RATE_LIMIT_WINDOW_SEC = 60
 MAX_REQUESTS_PER_WINDOW = 10
 
 def enforce_rate_limit(request: Request):
-    client_ip = request.client.host if request.client else "127.0.0.1"
+    forwarded_for = request.headers.get("x-forwarded-for")
+    client_ip = forwarded_for.split(",")[0].strip() if forwarded_for else (request.client.host if request.client else "127.0.0.1")
     now = time.time()
     _ip_request_timestamps[client_ip] = [
         t for t in _ip_request_timestamps[client_ip] if now - t < RATE_LIMIT_WINDOW_SEC
@@ -58,12 +59,12 @@ def submit_issue_report(
             detail=f"Destination with id {payload.destination_id} does not exist"
         )
 
-    # 2. Validate issue type
+    # 2. Validate issue type against allowed categories
     issue_type = payload.issue_type.strip()
-    if len(issue_type) < 3 or len(issue_type) > 100:
+    if len(issue_type) < 3 or len(issue_type) > 100 or issue_type not in VALID_ISSUE_TYPES:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Issue type must be between 3 and 100 characters"
+            detail=f"Invalid issue type. Must be one of: {', '.join(VALID_ISSUE_TYPES)}"
         )
 
     comment = payload.comment.strip() if payload.comment else None

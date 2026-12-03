@@ -42,8 +42,8 @@ export default function Login() {
         await loginUser(email.trim(), password);
       }
       setLoading(false);
+      window.dispatchEvent(new Event('travelens:auth-changed'));
       navigate(from, { replace: true });
-      window.location.reload(); // Refresh session state across Navbar
     } catch (err) {
       setError(err.message || 'Authentication failed. Please verify credentials.');
       setLoading(false);

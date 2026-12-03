@@ -58,6 +58,10 @@ node_modules/
 */node_modules/
 frontend/node_modules/
 
+# Large re-downloadable HuggingFace dataset extracts
+backend/data/raw/tripadvisor_reviews_raw.csv
+backend/data/processed/tripadvisor_reviews_processed.csv
+
 # IDE & OS files
 .vscode/
 .idea/
