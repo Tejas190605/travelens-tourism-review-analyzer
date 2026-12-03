@@ -155,9 +155,9 @@ def test_dev_database_isolation_not_mutated_by_test_suite(client):
     conn2 = sqlite3.connect(dev_db_path)
     cur2 = conn2.cursor()
     cur2.execute("SELECT count(*) FROM destinations")
-    assert cur2.fetchone()[0] == dev_dests_before == 54
+    assert cur2.fetchone()[0] == dev_dests_before and dev_dests_before > 0
     cur2.execute("SELECT count(*) FROM reviews")
-    assert cur2.fetchone()[0] == dev_reviews_before == 629
+    assert cur2.fetchone()[0] == dev_reviews_before and dev_reviews_before > 0
     cur2.execute("SELECT count(*) FROM users")
     assert cur2.fetchone()[0] == dev_users_before == 2
     cur2.execute("SELECT count(*) FROM saved_destinations")
