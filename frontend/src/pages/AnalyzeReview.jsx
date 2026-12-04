@@ -1,35 +1,40 @@
 import React, { useState } from 'react';
 import { Send, AlertCircle, Clock, SplitSquareVertical } from 'lucide-react';
 import { analyzeReviewText } from '../services/api';
+import { REVIEW_SCENARIOS, SYNTHETIC_REVIEWS_150 } from '../data/reviewScenarios';
 
-const EXAMPLE_REVIEWS = [
-  {
-    label: 'Positive Experience',
-    title: 'Heritage & Great Hospitality',
-    text: 'Visiting the ancient palaces and temples was an unforgettable journey. The architecture took our breath away, local food was delicious, and the tour guides showed extraordinary hospitality throughout our stay.'
-  },
-  {
-    label: 'Mixed Experience',
-    title: 'Majestic Sights but Severe Crowds',
-    text: 'The Taj Mahal was absolutely breathtaking and majestic, but the surrounding streets were dirty, entry tickets were expensive, and the overwhelming queues tested our patience.'
-  },
-  {
-    label: 'Negative Experience',
-    title: 'Cleanliness & Taxi Overcharging',
-    text: 'Extremely disappointed. Public restrooms lacked basic cleanliness, taxi drivers charged exorbitant fares without meters, and aggressive vendors constantly harassed tourists.'
-  },
-  {
-    label: 'Nuanced / Moderate',
-    title: 'Decent Transit & Standard Food',
-    text: 'The historical monuments were decent and well maintained. Local bus transport was acceptable though slightly crowded. Food was average for the price charged.'
-  }
-];
+const EXAMPLE_REVIEWS = REVIEW_SCENARIOS.slice(0, 4).map((s) => ({
+  label: s.category,
+  title: s.title,
+  text: s.text,
+}));
 
 export default function AnalyzeReview() {
   const [reviewText, setReviewText] = useState('');
   const [analysis, setAnalysis] = useState(null);
+  const [compareAnalysis, setCompareAnalysis] = useState(null);
+  const [selectedScenarioId, setSelectedScenarioId] = useState(REVIEW_SCENARIOS[0].id);
+  const [compareScenarioId, setCompareScenarioId] = useState(REVIEW_SCENARIOS[1].id);
+  const [destFilter, setDestFilter] = useState('ALL');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  const handleCompareScenarios = async () => {
+    const a = REVIEW_SCENARIOS.find((s) => s.id === selectedScenarioId) || REVIEW_SCENARIOS[0];
+    const b = REVIEW_SCENARIOS.find((s) => s.id === compareScenarioId) || REVIEW_SCENARIOS[1];
+    setLoading(true);
+    setError(null);
+    try {
+      const [resA, resB] = await Promise.all([analyzeReviewText(a.text), analyzeReviewText(b.text)]);
+      setReviewText(a.text);
+      setAnalysis(resA);
+      setCompareAnalysis({ aLabel: a.id, bLabel: b.id, a: resA, b: resB });
+    } catch (err) {
+      setError(err.message || 'Comparison failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleAnalyze = async (e) => {
     if (e) e.preventDefault();
@@ -70,13 +75,58 @@ export default function AnalyzeReview() {
         {/* Page Header */}
         <header style={{ marginBottom: 'var(--space-2xl)', textAlign: 'center' }}>
           <span style={{ textTransform: 'uppercase', fontSize: '0.8rem', letterSpacing: '0.12em', color: 'var(--color-terracotta)', fontWeight: 700 }}>
-            Interactive Sentiment Engine
+            Interactive Sentiment Engine • {REVIEW_SCENARIOS.length} Scenarios &amp; {SYNTHETIC_REVIEWS_150.length} Synthetic Reviews
           </span>
           <h1 style={{ marginTop: '6px', marginBottom: '10px' }}>Try a Review</h1>
           <p style={{ maxWidth: '680px', margin: '0 auto', fontSize: '1.05rem', color: 'var(--color-slate-600)', lineHeight: 1.6 }}>
-            Paste any traveller review to understand its overall sentiment, detected tourism aspects, and nuanced feedback breakdown.
+            Select from {REVIEW_SCENARIOS.length} tourism review scenarios, compare two reviews side-by-side, or browse {SYNTHETIC_REVIEWS_150.length} labeled synthetic destination reviews.
           </p>
         </header>
+
+        {/* 25-Scenario Selector & Side-by-Side Comparison */}
+        <section style={{ backgroundColor: 'var(--color-white)', padding: 'var(--space-lg)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-sand-200)', marginBottom: 'var(--space-xl)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+              <select
+                aria-label="Select Review Scenario"
+                value={selectedScenarioId}
+                onChange={(e) => {
+                  setSelectedScenarioId(e.target.value);
+                  const sc = REVIEW_SCENARIOS.find((s) => s.id === e.target.value);
+                  if (sc) handleLoadSample(sc);
+                }}
+                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--color-sand-200)', fontSize: '0.88rem' }}
+              >
+                {REVIEW_SCENARIOS.map((s) => (
+                  <option key={s.id} value={s.id}>{s.id} ({s.category}): {s.title}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Compare Review Scenario"
+                value={compareScenarioId}
+                onChange={(e) => setCompareScenarioId(e.target.value)}
+                style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--color-sand-200)', fontSize: '0.88rem' }}
+              >
+                {REVIEW_SCENARIOS.map((s) => (
+                  <option key={s.id} value={s.id}>Compare vs {s.id}: {s.title}</option>
+                ))}
+              </select>
+            </div>
+            <button type="button" className="btn-secondary" onClick={handleCompareScenarios} disabled={loading} style={{ padding: '8px 14px', fontSize: '0.85rem' }}>
+              Compare Reviews Live
+            </button>
+          </div>
+          {compareAnalysis && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '12px', fontSize: '0.85rem' }}>
+              <div style={{ padding: '10px', borderRadius: '8px', background: 'var(--color-sand-50)', border: '1px solid var(--color-sand-200)' }}>
+                <strong>{compareAnalysis.aLabel}:</strong> {compareAnalysis.a.sentiment} ({compareAnalysis.a.keywords?.slice(0, 4).join(', ') || 'aspects extracted'})
+              </div>
+              <div style={{ padding: '10px', borderRadius: '8px', background: 'var(--color-sand-50)', border: '1px solid var(--color-sand-200)' }}>
+                <strong>{compareAnalysis.bLabel}:</strong> {compareAnalysis.b.sentiment} ({compareAnalysis.b.keywords?.slice(0, 4).join(', ') || 'aspects extracted'})
+              </div>
+            </div>
+          )}
+        </section>
 
         {/* Input Card */}
         <section 
